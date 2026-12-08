@@ -1,0 +1,6 @@
+# NOTES
+**What broke:** (1) `normalize_city` looked up aliases case-sensitively, so "Bangalore" stayed "Bangalore". (2) `min_years` took the LAST number, so "0-2 yrs" -> 2 and "1-3 years" -> 3 and freshers were dropped. (3) `dedupe` keyed on exact company/title/city, so case variants were kept twice.
+**What I changed:** alias lookup lowercases; `min_years` takes the smallest number; `dedupe` compares company/title/normalised city case- and whitespace-insensitively. `load()` default path now works from any directory. Added `search()` and `app.py` (`GET /jobs?city=&q=&fresher_only=`), newest first. Added tests/test_search.py; existing tests untouched. Added empty `conftest.py` so plain `pytest -q` can import the package.
+**Result:** 325 posts -> 231 after dedupe -> 164 fresher posts.
+**Threw away:** no framework or DB (Flask + JSON file is enough); no URL rewriting for utm params (they only matter for deduping, which uses company/title/city); no frontend (one track only).
+**Limits:** "1-3 years" counts as fresher (lowest number is 1) per the rule `<= 1`; I didn't confirm that's what Beep intends. Dedupe keeps the first listing. No auth, paging or rate limiting. Deploy: see README (not done by me unless a URL is listed).
